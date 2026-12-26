@@ -23,14 +23,16 @@ function getAuth() {
 
 // Gère les nombres au format français : "6 000,50" (espace insécable + virgule décimale)
 function parseNum(val) {
-  if (val === null || val === undefined || val === "") return null;
-  const s = String(val)
-    .replace(/\s/g, "")
-    .replace(/,(?=\d{3})/g, "")
-    .replace(/,/g, ".")
-    .replace(/\.(?=.*\.)/g, "");
-  const n = parseFloat(s);
-  return isNaN(n) ? null : n;
+  if (typeof val === "number") return Number.isFinite(val) ? val : null;
+  // Certaines cellules texte utilisent la notation comptable française.
+  const raw = String(val ?? "").replace(/[\s€]/g, "").replace(/−/g, "-");
+  const signed = raw.replace(/^\(([^()]+)\)$/, "-$1");
+  const normalized = signed.includes(",")
+    ? signed.replace(/\./g, "").replace(",", ".")
+    : signed;
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return null;
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : null;
 }
 
 function parseRows(rows) {
@@ -112,6 +114,8 @@ exports.handler = async (event) => {
       try {
         const response = await sheets.spreadsheets.values.batchGet({
           spreadsheetId: SPREADSHEET_ID,
+          valueRenderOption: "UNFORMATTED_VALUE",
+          dateTimeRenderOption: "FORMATTED_STRING",
           ranges: [`'${sheetName}'!A1:N200`, `'${sheetName}'!O:O`],
         });
         const [items, registry] = response.data.valueRanges || [];
