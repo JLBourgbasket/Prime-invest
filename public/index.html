@@ -222,7 +222,7 @@ const STATUTS = [
 ];
 let appData = null, activeTab = 'back', saving = false;
 
-const fmt = (n, d=0) => n==null||isNaN(n) ? '—' :
+const fmt = (n, d=2) => n==null||isNaN(n) ? '—' :
   new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
 
 const esc = value => String(value).replace(/[&<>"']/g, c => ({
@@ -675,7 +675,7 @@ function startEdit(span, event) {
   inp.className = 'einput';
   inp.type = isNum ? 'number' : 'text';
   inp.value = cur ?? '';
-  if (isNum) { inp.step = '0.01'; inp.min = '0'; }
+  if (isNum) { inp.step = '0.01'; }
   span.innerHTML = ''; span.appendChild(inp);
   inp.focus(); inp.select();
 
